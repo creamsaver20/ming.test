@@ -15,9 +15,30 @@
 .roster{max-height:540px;overflow:auto;scrollbar-width:thin;margin-bottom:10px}
 @media(max-width:930px){.large .board{position:relative;top:0}.roster{max-height:none}.large .wheel{max-width:660px}}
 @media(max-width:580px){.large .wheel{aspect-ratio:1/1.53}.large .token{width:8.2cqw}.large .seat b{font-size:11px}.large .seat small{font-size:10px;white-space:normal;word-break:keep-all}.large .seat .badges{font-size:9px}.large .center{width:50%}.large .token em{left:-9px;top:-4px}.large .seat{width:16.2%}.bar h1{font-size:16px}.bar button,.bar select{padding:7px 6px}.bar{gap:4px}.large .seat b{letter-spacing:-.5px}.large .seat .token{margin-bottom:4px}}
+
+.layoutbar{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;padding:11px 5px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.layoutbar button{font-size:13px;padding:6px 11px}
+.layoutbar [aria-pressed=true]{background:#3a3027;border-color:#9a7c50;color:var(--gold)}
+.grid>*{min-width:0}.stage{width:100%;position:relative;overflow:auto;scrollbar-width:thin;margin:auto 0}
+.rect .wheel{width:100%;max-width:none;min-width:var(--minw);height:var(--rh);aspect-ratio:auto;container-type:inline-size}
+.rect .orbit{display:none}
+.rect .wheel:before,.rect .wheel:after{content:"";position:absolute;inset:18% 18%;border:1px solid #b99a6559;border-radius:26px;background:#1b1d2d48}
+.rect .wheel:after{inset:calc(18% + 7px);border:1px dashed #b99a6538;background:none;z-index:-1}
+.rect .wheel:before{z-index:-2}
+.rect .seat{width:var(--sw);line-height:1.2}
+.rect .token{width:clamp(34px,7cqw,52px)}
+.rect .seat b{margin:3px auto;font-size:clamp(12px,2.25cqw,16px)}
+.rect .seat small{font-size:clamp(10px,1.9cqw,14px);white-space:nowrap;letter-spacing:-.55px}
+.rect .seat .badges{top:0;left:59%;white-space:normal;max-width:65%;line-height:1.1;font-size:10px}
+.rect .center{width:53%}
+.rect .center:after{content:'1번부터 시계 방향 ↻';display:block;font-size:12px;color:var(--mut);margin-top:13px}
+.sideFields{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}
+.sideFields input{margin-top:7px;text-align:center;font-size:18px;padding:8px 2px}
+.sideFields label{text-align:center;color:var(--gold)}
+@media(max-width:580px){.rect .wheel{height:var(--mh)}.rect .seat small{white-space:normal;word-break:keep-all}.rect .center:after{font-size:10px}.layoutbar button{font-size:12px;padding:6px 8px}.rect .token em{left:-7px}.rect .seat b{font-size:11px}.rect .wheel:before{inset:18% 21%}.rect .wheel:after{inset:calc(18% + 6px) calc(21% + 6px)}}
 </style>
 <header><div class="logo grow"><i>☾</i>달빛 아래의 증언</div><small id="saved"></small><button onclick="publicSheet()">직업표</button><button onclick="coverOn()">◉ 가리기</button></header>
-<main><div id="bar" class="bar"></div><div class="grid"><div class="board"><svg class="sky" id="sky"></svg><div class="wheel" id="wheel"></div><div id="stats" class="stats"></div></div><aside><nav id="nav"></nav><div id="panel"></div></aside></div><footer>이야기꾼 전용　 ·　 이름과 기록은 현재 브라우저에만 저장돼요　 ·　 Esc로 화면 가리기</footer></main>
+<main><div id="bar" class="bar"></div><div class="grid"><div class="board"><svg class="sky" id="sky"></svg><div class="layoutbar" id="layouts"></div><div class="stage"><div class="wheel" id="wheel"></div></div><div id="stats" class="stats"></div></div><aside><nav id="nav"></nav><div id="panel"></div></aside></div><footer>이야기꾼 전용　 ·　 이름과 기록은 현재 브라우저에만 저장돼요　 ·　 Esc로 화면 가리기</footer></main>
 <dialog id="modal"></dialog><div hidden id="cover"><h1 class="gold">☾　달빛 아래의 증언</h1><p id="public"></p><button onclick="this.parentNode.hidden=true">마도서 열기</button></div>
 <script>
 const $=id=>document.getElementById(id), key='moon-grimoire.1', esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
@@ -68,13 +89,47 @@ let rows=[[11,'도박사','둘째 밤부터 매일 깨어나요. 같은 사람�
 dlg('블러프 작전표','<p class="gold">포에게만 공개 · 도박사 / 바보 / 수도사</p><p class="help">실제 배역에 없는 세 직업이에요. 아래는 낮에 악한 팀이 협의할 예시예요. 이야기꾼이 하수인에게 따로 배정하지 않아요.</p>'+rows.filter(([r])=>by(r)).map(([r,b,h])=>'<div class="item"><b>'+who(by(r))+' · '+roles[r]+' → '+b+'</b><p>'+h+'</p></div>').join('')+(s.n<10?'<p>바보는 예비 블러프예요.</p>':''))
 }
 function pairs(hide=false){let bad=p=>type(p.r)>=2&&!(hide&&p.r===14);return s.p.reduce((a,p,i)=>a+Number(bad(p)&&bad(s.p[(i+1)%s.n])),0)}
+function defaultSides(n){
+ let a=Array(4).fill(Math.floor(n/4));for(let k of [0,1,3].slice(0,n%4))a[k]++;return a
+}
+function validSides(a,n){return Array.isArray(a)&&a.length===4&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=n)&&a.reduce((x,y)=>x+y,0)===n}
+function layout(rect,sides=s.sides){
+ s.rect=rect;s.sides=validSides(sides,s.n)?sides:defaultSides(s.n)
+ board();save()
+}
+function sideValues(){return [...document.querySelectorAll('.sideFields input')].map(x=>x.valueAsNumber)}
+function countSides(){
+ let a=sideValues(),sum=a.reduce((x,y)=>x+y,0),ok=validSides(a,s.n)
+ $('sum').textContent=ok?'총 '+s.n+'석 · 배치 가능':'총 '+(Number.isFinite(sum)?sum:'–')+'석 · '+s.n+'명에 맞춰 주세요'
+ $('sum').className=ok?'gold':'danger';$('applyLayout').disabled=!ok
+}
+function adjust(){
+ let a=validSides(s.sides,s.n)?s.sides:defaultSides(s.n)
+ dlg('사각형 좌석 배치','<p class="help">왼쪽 위에서 시작해 시계 방향으로 배치해요. 비어 있는 변은 0으로 두세요. 이름과 배역 순서는 유지돼요.</p><form id="sidesForm"><div class="sideFields">'+['위 →','오른쪽 ↓','아래 ←','왼쪽 ↑'].map((l,i)=>'<label>'+l+'<input type="number" inputmode="numeric" min="0" max="'+s.n+'" required value="'+a[i]+'" oninput="countSides()"></label>').join('')+'</div><p id="sum"></p><div class="flex"><button type="button" onclick="balance()">기본 배치</button><button id="applyLayout" class="primary grow">적용</button></div></form>')
+ countSides();$('sidesForm').onsubmit=e=>{e.preventDefault();let a=sideValues();if(validSides(a,s.n)){layout(true,a);$('modal').close()}}
+}
+function balance(){document.querySelectorAll('.sideFields input').forEach((x,i)=>x.value=defaultSides(s.n)[i]);countSides()}
+function positions(a){
+ let pts=[]
+ a.forEach((count,side)=>{for(let j=0;j<count;j++){
+  let f=(j+.5)/count
+  pts.push([[100*f,9],[90,18+64*f],[100-100*f,91],[10,82-64*f]][side])
+ }})
+ return pts
+}
 function board(){
+if(!validSides(s.sides,s.n))s.sides=defaultSides(s.n)
+let rect=!!s.rect,[topCount,rightCount,bottomCount,leftCount]=s.sides,pts=positions(s.sides),cols=Math.max(1,topCount,bottomCount),rows=Math.max(1,rightCount,leftCount)
+document.body.classList.toggle('rect',rect)
+$('layouts').innerHTML='<button aria-pressed="'+(!rect)+'" onclick="layout(false)">◯ 원형</button><button aria-pressed="'+rect+'" onclick="layout(true)">▭ 사각형</button>'+(rect?'<button onclick="adjust()" aria-label="변별 좌석 수 조절">'+s.sides.join(' – ')+'　조절</button>':'')
+$('wheel').style.cssText='--minw:'+Math.max(310,cols*72)+'px;--rh:'+Math.max(640,rows*164)+'px;--mh:'+Math.max(490,rows*135)+'px'
+
 document.body.classList.toggle('large',s.n>=12)
 
 let a=live(),next=s.phase%2?'낮으로 이동':s.phase?'다음 밤 시작':'첫밤 시작',curr=tab===1&&s.phase?steps().find(x=>!s.book[x[0]]?.done):null
 $('wheel').innerHTML='<svg class="orbit" viewBox="-100 -100 200 200" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width=".34"><circle r="98"/><circle r="94" stroke-dasharray=".5 2"/><circle r="78"/><circle r="76"/>'+s.p.map((p,i)=>'<path transform="rotate('+i*360/s.n+')" d="M0 -94L2 -85 0 -76 -2 -85Z M0 -76L49 58 -75 -13 66 -38 -26 71Z" opacity=".43"/>').join('')+'</svg><div class="center">'+moon+'<h2>'+phase()+'</h2><div class="sub">생존 '+a.length+' / '+s.n+'　·　최소 '+Math.ceil(a.length/2)+'표</div><button class="primary" onclick="advance()">'+next+'　→</button></div>'+s.p.map((p,i)=>{
-let angle=2*Math.PI*i/s.n,c=colors[type(p.r)],marks=[p.dead?'사망':'',...p.t.map(t=>['독','보','손','✓','씀','표','충'][t]),protectedSeats().includes(p)?'차':''].filter(Boolean)
-return '<button title="'+who(p)+' · '+role(p)+'" class="seat '+(p.dead?'dead ':'')+(curr?.[2]?.includes(p.r)?'focus':'')+'" style="--c:'+c+';left:'+(50+(s.n>=12?41:39)*Math.sin(angle))+'%;top:'+(50-(s.n>=12?42:38)*Math.cos(angle))+'%" onclick="edit('+i+')"><span class="token"><em>'+(i+1)+'</em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55"><path d="'+paths[p.r]+'"/></svg></span><b>'+who(p)+'</b><small>'+roles[p.r]+'</small><span class="badges">'+marks.join(' ')+'</span></button>'}).join('')
+let sideWidth=i<topCount?topCount:i>=topCount+rightCount&&i<topCount+rightCount+bottomCount?bottomCount:5;let angle=2*Math.PI*i/s.n,c=colors[type(p.r)],marks=[p.dead?'사망':'',...p.t.map(t=>['독','보','손','✓','씀','표','충'][t]),protectedSeats().includes(p)?'차':''].filter(Boolean)
+return '<button title="'+who(p)+' · '+role(p)+'" class="seat '+(p.dead?'dead ':'')+(curr?.[2]?.includes(p.r)?'focus':'')+'" style="--c:'+c+';--sw:'+Math.min(19.5,98/sideWidth)+'%;left:'+(rect?pts[i][0]:50+(s.n>=12?41:39)*Math.sin(angle))+'%;top:'+(rect?pts[i][1]:50-(s.n>=12?42:38)*Math.cos(angle))+'%" onclick="edit('+i+')"><span class="token"><em>'+(i+1)+'</em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55"><path d="'+paths[p.r]+'"/></svg></span><b>'+who(p)+'</b><small>'+roles[p.r]+'</small><span class="badges">'+marks.join(' ')+'</span></button>'}).join('')
 $('stats').innerHTML=types.map((t,i)=>'<span style="--c:'+colors[i]+'"><i></i>'+t+' '+s.p.filter(p=>type(p.r)===i).length+'</span>').join('')
 }
 function render(){
@@ -135,11 +190,11 @@ if(!ok&&(s.phase||s.history.length||s.note||s.p.some(p=>p.note||p.t.length||p.de
  render()
  return dlg(n+'인으로 변경','<p>현재 진행과 배역은 초기화되고 남은 좌석의 이름은 유지돼요. 기록을 보관하려면 먼저 기록 탭에서 파일로 저장하세요.</p><div class="flex"><button class="primary" onclick="this.closest(&quot;dialog&quot;).close();changeCount('+n+',true)">인원 변경</button></div>')
 }
-let old=s.p;s=fresh(n);s.p.forEach((p,i)=>p.name=old[i]?.name||'');tab=0;render()
+let old=s.p;s={...fresh(n),rect:s.rect};s.p.forEach((p,i)=>p.name=old[i]?.name||'');tab=0;render()
 }
-function resetGame(n){if(confirm('기존 기록과 이름을 지우고 '+n+'인 게임을 준비할까요?')){s=fresh(n);tab=0}render()}
+function resetGame(n){if(confirm('기존 기록과 이름을 지우고 '+n+'인 게임을 준비할까요?')){s={...fresh(n),rect:s.rect,sides:s.sides};tab=0}render()}
 function swap(i,r){let p=s.p[i],q=by(r);if(!s.phase||confirm('두 배역을 교환할까요? 상태 표시는 좌석에 남습니다.')){[p.r,q.r]=[r,p.r];for(const x of [p,q])if(type(x.r)>=2||x.r===4)setTag(x,2,false);if(s.phase)record(name(p)+' ↔ '+name(q)+' 배역 교환')}render()}
-function shuffle(){if(!confirm('이름은 그대로 두고 배역을 섞을까요? 상태 표시는 초기화됩니다.'))return;let a=s.p.map(p=>p.name);s=fresh(s.n);for(let i=s.n-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[s.p[i],s.p[j]]=[s.p[j],s.p[i]]}s.p.forEach((p,i)=>p.name=a[i]);render()}
+function shuffle(){if(!confirm('이름은 그대로 두고 배역을 섞을까요? 상태 표시는 초기화됩니다.'))return;let a=s.p.map(p=>p.name);s={...fresh(s.n),rect:s.rect,sides:s.sides};for(let i=s.n-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[s.p[i],s.p[j]]=[s.p[j],s.p[i]]}s.p.forEach((p,i)=>p.name=a[i]);render()}
 function dlg(title,body){$('modal').innerHTML='<div class="flex"><h2 class="grow">'+title+'</h2><button onclick="$(\'modal\').close()">닫기</button></div>'+body;$('modal').showModal()}
 function move(i){dlg((i+1)+'번과 자리 바꾸기','<div class="flex">'+s.p.map((q,j)=>'<button onclick="exchange('+i+','+j+')">'+(j+1)+' '+who(q)+'</button>').join('')+'</div>')}
 function exchange(i,j){[s.p[i],s.p[j]]=[s.p[j],s.p[i]];$('modal').close();render()}
