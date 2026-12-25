@@ -75,12 +75,14 @@ roles.push('사서','점쟁이','수도사','성결자','처단자','은둔자',
 paths.push('M3 3h17v18H3zM7 3v18M11 8h6M11 12h6','M20 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M6 21h12M12 6v8M8 10h8','M12 2l9 4v6l-9 10-9-10V6zM12 6v10M8 10h8','M12 2Q3 12 12 22Q21 12 12 2ZM12 20Q2 18 2 8Q12 10 12 20Q22 18 22 8Q12 10 12 20','M4 20L19 5M14 4l6-1-1 6M5 12l7 7M3 19l2 2','M2 12L12 3l10 9M5 10v11h14V10M10 21v-7h4v7','M12 7v15M5 12h14M19 4a7 2 0 1 1-14 0 7 2 0 1 1 14 0','M3 6l5 6 4-9 4 9 5-6-3 14H6zM6 16h12','M3 2l6 6h6l6-6-2 14-7 6-7-6zM7 11l3 2M17 11l-3 2M10 17h4')
 roles.push('도박사','바보','음유시인','평화주의자','소문꾼','땜장이','암살자','배후 조종자')
 paths.push('M3 3h18v18H3zM7 7h1M12 12h1M16 17h1','M4 18L2 6l6 5 4-9 4 9 6-5-2 12zM5 21h14','M9 17V5l12-3v13M9 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0','M12 2v20M4 18l8-7 8 7M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0','M3 4h18v13H10l-6 5V4M7 9h10M7 13h6','M4 3h11l5 5H4zM10 8v13h4V8','M3 21l6-6M5 11l8 8M7 13L18 2h4v4L11 17','M2 4h20M5 4v9M19 4v9M12 4v6M5 13l7-3 7 3-7 9z')
-const colors=['#91bef9','#71d5c0','#f5a483','#ff738a'],types=['주민','외지인','하수인','악마'],type=r=>[11,23].includes(r)?3:[9,10,14,22,30,31].includes(r)?2:[7,8,20,21,29].includes(r)?1:0
+roles.push('세탁부','군인','시장','집사','남작','선원','여관주인','구마사제','궁정 신하','미치광이','멍청이','대부','좀불','푸카','샤발로스')
+paths.push(...[1,17,22,15,22,3,20,18,15,11,0,14,11,10,23].map(i=>paths[i]))
+const colors=['#91bef9','#71d5c0','#f5a483','#ff738a'],types=['주민','외지인','하수인','악마'],type=r=>[11,23,44,45,46].includes(r)?3:[9,10,14,22,30,31,36,43].includes(r)?2:[7,8,20,21,29,35,41,42].includes(r)?1:0
 const tags=['중독','처형 보호','손주','깨어남','능력 사용','사망자 투표 사용','충전']
 function fresh(n,tb=false){let list=tb==='bmr'?[1,3,4,24,25,...(n>=10?[5,26]:[]),...(n>=13?[27,28]:[]),...(n%3!==1?[29]:[]),...(n%3===0?[8]:[]),9,...(n>=10?[30]:[]),...(n>=13?[31]:[]),11]:tb?[...(n>=13?[15,13]:[]),...(n>=10?[12,18]:[]),0,16,6,17,19,...(n%3!==1?[20]:[]),...(n%3===0?[21]:[]),10,...(n>=10?[22]:[]),...(n>=13?[14]:[]),23]:[0,1,2,3,4,...(n>=10?[5,6]:[]),...(n>=13?[12,13]:[]),...(n%3!==1?[7]:[]),...(n%3===0?[8]:[]),9,...(n>=10?[10]:[]),...(n>=13?[14]:[]),11];return{tb,p:list.map(r=>({r,name:'',t:[],dead:false,note:''})),n,phase:0,book:{},history:[],note:''}}
 let s=fresh(9),tab=0
 const slot=tb=>key+(tb==='bmr'?'.bmr':tb?'.trouble':''),isTB=()=>s.tb===true
-const bmr=()=>s.tb==="bmr",mode=()=>bmr()?"bmr":isTB(),tagNames=()=>bmr()?["취함",...tags.slice(1)]:isTB()?['중독','수도사 보호','오인 대상','깨어남','능력 사용','사망자 투표 사용','임프 승계']:tags
+const bmr=()=>s.tb==="bmr",mode=()=>bmr()?"bmr":isTB(),tagNames=()=>s.custom&&!mode()?['취함 / 중독',...tags.slice(1)]:bmr()?["취함",...tags.slice(1)]:isTB()?['중독','수도사 보호','오인 대상','깨어남','능력 사용','사망자 투표 사용','임프 승계']:tags
 function changeMode(tb){
  if(mode()===tb)return
  save()
@@ -91,9 +93,9 @@ function changeMode(tb){
 }
 try{s=JSON.parse(localStorage.getItem(slot(localStorage.getItem(key+".mode")==="bmr"?"bmr":localStorage.getItem(key+".mode")==="tb")))||s;tab=s.phase?1:0}catch{}
 function save(){try{localStorage.setItem(slot(mode()),JSON.stringify(s));localStorage.setItem(key+".mode",bmr()?"bmr":isTB()?"tb":"mix");$('saved').textContent='✓ 기기에 저장됨'}catch{$('saved').textContent='저장 불가'}}
-const name=p=>p.name.trim()||'좌석 '+(s.p.indexOf(p)+1), who=p=>esc(name(p)), by=r=>s.p.find(p=>p.r===r), has=(p,t)=>p.t.includes(t), live=()=>s.p.filter(p=>!p.dead), phase=()=>s.phase?Math.ceil(s.phase/2)+'일차 '+(s.phase%2?'밤':'낮'):'게임 준비',fake=()=>s.n>=11?'구마사제':'장의사', role=p=>isTB()&&has(p,6)?'임프 (승계)':roles[p.r]+(p.r===7?' · '+fake():'')
+const name=p=>p.name.trim()||'좌석 '+(s.p.indexOf(p)+1), who=p=>esc(name(p)), by=r=>s.p.find(p=>p.r===r), has=(p,t)=>p.t.includes(t), live=()=>s.p.filter(p=>!p.dead), phase=()=>s.phase?Math.ceil(s.phase/2)+'일차 '+(s.phase%2?'밤':'낮'):'게임 준비',fake=()=>s.custom?(roles[decoy()]||'빈 주민 없음'):s.n>=11?'구마사제':'장의사', role=p=>isTB()&&has(p,6)?'임프 (승계)':roles[p.r]+(p.r===7?' · '+fake():'')
 function neighbors(p){let a=live(),i=a.indexOf(p);return i<0||a.length<3?[]:[a[(i+a.length-1)%a.length],a[(i+1)%a.length]]}
-function protectedSeats(){if(isTB())return [];let p=by(3),a=neighbors(p);return !has(p,0)&&a.every(q=>type(q.r)<2)?a:[]}
+function protectedSeats(){if(!by(3))return [];let p=by(3),a=neighbors(p);return !has(p,0)&&a.every(q=>type(q.r)<2)?a:[]}
 function setTag(p,t,on){p.t=p.t.filter(x=>x!==t);if(on)p.t.push(t)}
 function record(t){s.history.unshift(phase()+' · '+t)}
 const coverDefault=$('cover').innerHTML
@@ -111,7 +113,7 @@ function moonSheet(people){
 let extra=[[['음유시인','하수인이 처형으로 죽으면 다음 황혼까지 자신과 여행자를 제외한 모두가 취한다.'],['소문꾼','하루 한 번 공개적으로 선언한 내용이 참이면 그날 밤 한 명이 죽는다.'],['선원','매일 밤 생존자 한 명을 고른다. 둘 중 한 명은 황혼까지 취한다. 자신은 죽지 않는다.'],['여관주인','매일 밤* 두 명을 고른다. 그 밤 둘은 죽지 않고 한 명은 황혼까지 취한다.']],[],[['배후 조종자','악마가 처형으로 죽어 게임이 끝날 때 하루 더 진행한다. 다음 날 누군가 처형되면 그 사람의 팀이 패배한다.']],[]]
 return people.map(([t,l],i)=>[t,l.filter(([r])=>!['초공감자','까마귀지기','장의사','수사관','요리사','세탁부','수도사','주정뱅이','독살범','첩자'].includes(r)).concat(extra[i])])
 }
-function publicSheet(){
+function mixedSheet(){
 const people=[['주민',[
 ['초공감자','매일 밤 양쪽에서 가장 가까운 생존자 중 악한 사람 수를 안다.'],
 ['객실 청소부','매일 밤 자신 외 생존자 둘을 골라 자기 능력으로 깬 사람 수를 안다.'],
@@ -131,10 +133,41 @@ const people=[['주민',[
 ['외지인',[['주정뱅이','자신을 주민으로 착각한다. 실제로 그 능력은 없다.'],['달의 자손','사망을 알면 생존자 한 명을 즉시 공개 지목한다. 선하면 그날 밤 죽는다.'],['땜장이','언제든 돌연사할 수 있다.']]],
 ['하수인',[['악마의 변호사','매일 밤 생존자 한 명을 고른다. 연속 같은 대상 불가. 다음 낮 처형에서 살아남는다.'],['독살범','매일 밤 한 명을 다음 황혼까지 중독시킨다.'],['첩자','매일 밤 마도서를 본다. 선한 주민이나 외지인으로 판정될 수 있다.'],['암살자','게임 중 한 번 밤*에 한 명을 보호와 무관하게 죽인다.']]],
 ['악마',[['포','매일 밤* 한 명을 공격하거나 아무도 고르지 않는다. 스스로 쉬면 다음 행동에 세 명을 고른다.']]]]
-$('cover').innerHTML='<div style="max-width:800px;margin:auto;text-align:left;padding:22px"><button class="primary" style="float:right;margin:0" onclick="coverOn()">표 닫기</button><h2>참가자 직업표</h2><p class="help">밤*은 첫밤 제외 · 실제 배역은 비공개</p>'+(isTB()?troubleSheet:bmr()?moonSheet(people):people).map(([t,list],i)=>'<h3 style="color:'+colors[i]+'">'+t+' · '+s.p.filter(p=>type(p.r)===i).length+'명</h3>'+list.map(([r,h])=>'<div style="padding:9px 0;border-top:1px solid var(--line)"><b>'+r+'</b>　'+h+'</div>').join('')).join('')+'</div>'
+return people}
+function publicSheet(){
+const people=mixedSheet()
+$('cover').innerHTML='<div style="max-width:800px;margin:auto;text-align:left;padding:22px"><button class="primary" style="float:right;margin:0" onclick="coverOn()">표 닫기</button><h2>참가자 직업표</h2><p class="help">밤*은 첫밤 제외 · 실제 배역은 비공개</p>'+(s.custom?catalog():isTB()?troubleSheet:bmr()?moonSheet(people):people).map(([t,list],i)=>'<h3 style="color:'+colors[i]+'">'+t+' · '+s.p.filter(p=>type(p.r)===i).length+'명</h3>'+list.map(([r,h])=>'<div style="padding:9px 0;border-top:1px solid var(--line)"><b>'+r+'</b>　'+h+'</div>').join('')).join('')+'</div>'
 $('cover').style.cssText='padding:0;overflow:auto';$('cover').hidden=false;$('cover').scrollTop=0
 }
+function catalog(){
+ const extra=[[['궁정 신하','게임 중 한 번 밤에 직업 하나를 지정해 3일 밤과 3일 낮 동안 취하게 한다.']],[['미치광이','자신이 악마라고 믿는다. 진짜 악마는 미치광이와 그 선택을 안다.'],['멍청이','처형돼 죽으면 그날 밤 한 명이 취한다. 이후에도 취한 사람 한 명이 유지된다.']],[['대부','첫밤 외지인 직업을 안다. 낮에 외지인이 죽었다면 그날 밤 한 명을 죽인다. 외지인 수 ±1.']],[['좀불','낮에 아무도 죽지 않은 경우 밤에 한 명을 죽인다. 첫 죽음에는 죽은 것처럼 보인 채 살아 있다.'],['푸카','매일 밤 한 명을 중독시킨다. 이전 대상은 죽고 중독이 풀린다.'],['샤발로스','첫밤 이후 매일 밤 두 명을 공격한다. 전날 밤 공격한 사망자 한 명이 부활할 수 있다.']]]
+ return moonSheet(mixedSheet()).map(([t,a],i)=>[t,isTB()?troubleSheet[i][1]:[...a,...extra[i],...(bmr()?[]:troubleSheet[i][1])]])
+}
+function pool(){return catalog().flatMap(x=>x[1].map(y=>roles.indexOf(y[0])))}
+function freeGood(){return pool().filter(r=>type(r)<2&&!by(r))}
+function decoy(){return freeGood().find(r=>type(r)===0)}
+function bluffs(){
+ const pref=isTB()?[33,2,34]:bmr()?[39,37,38]:[24,25,17],free=freeGood().filter(r=>!by(7)||r!==decoy())
+ return Array.from(new Set([...pref.filter(r=>free.includes(r)),...free])).slice(0,3).map(r=>roles[r]).join(' · ')||'후보 없음'
+}
+function roleMenu(p){
+ return catalog().map(([t,a])=>'<optgroup label="'+t+'">'+a.map(([label])=>{
+ const r=roles.indexOf(label),q=by(r);if(r===25)label='바보 (어릿광대)'
+ return '<option value="'+r+'" '+(p===q?'selected':'')+'>'+(p===q?role(p):label+(q?' ↔ '+(s.p.indexOf(q)+1)+'번':''))+'</option>'
+ }).join('')+'</optgroup>').join('')
+}
+function balance(){
+ const diff=by(36)?2:0,mi=Math.floor((s.n-1)/3)-1,outs=(s.n-1)%3+diff
+ const want=[s.n-mi-outs-1,outs,mi,1]
+ return types.map((t,i)=>{const n=s.p.filter(p=>type(p.r)===i).length
+ return '<span style="color:'+(n===want[i]?colors[i]:'#ffd17f')+'">'+t+' '+n+'/'+want[i]+'</span>'}).join('　')+(by(43)?' · 대부 외지인 ±1':'')
+}
+function preset(){
+ if(!confirm('이름과 좌석 배치를 유지하고 추천 배역으로 돌아갈까요? 준비 상태와 메모가 초기화돼요.'))return
+ let prev=s;s={...fresh(s.n,mode()),rect:s.rect,sides:s.sides};s.p.forEach((p,i)=>p.name=prev.p[i].name);render()
+}
 function bluffGuide(){
+if(s.custom)return dlg('자유 배역 · 악마 블러프','<p class="gold">'+bluffs()+'</p><p>실제 배역과 주정뱅이의 가짜 직업을 제외한 추천 후보예요. 세 명분이 부족하면 배역을 조정하세요.</p>')
 if(bmr())return dlg('피로 물든 달 · 포의 블러프','<p class="gold">포에게만 구마사제 · 선원 · 여관주인을 보여 주세요.</p><p>포 → 구마사제. 충전한 밤에 악마를 막았다고 주장할 수 있어요.</p><p>악마의 변호사 → 선원. 처형에서 살아남은 이유를 설명해요.</p><p>암살자 → 여관주인. 매일 밤 두 명을 골랐다고 기록하고 한 명이 취했을 가능성을 말해요.</p><p>배후 조종자는 다른 악인과 겹치지 않게 낮에 조율하세요.</p>')
 if(isTB())return dlg('점철되는 혼란 · 블러프','<p class="gold">임프에게만 공개 · 군인 / 까마귀지기 / 시장</p><p class="help">아래는 낮에 악한 팀이 협의할 예시입니다. 하수인에게 따로 배정하지 마세요.</p>'+[[23,'군인','밤에 살아남은 이유를 악마의 공격에 면역이라고 설명할 수 있어요.'],[10,'까마귀지기','밤에 죽기 전까지 제공해야 할 정보가 없어요. 처형으로 죽으면 정보가 없습니다.'],[22,'시장','최후의 세 명까지 살아남아 무처형을 제안할 수 있어요.'],[14,'세탁부','마도서에서 빈 직업을 확인한 뒤 두 사람 중 한 명의 주민 직업을 주장할 수 있어요.']].filter(([r])=>by(r)).map(([r,b,h])=>'<div class="item"><b>'+who(by(r))+' · '+role(by(r))+' → '+b+'</b><p>'+h+'</p></div>').join(''))
 
@@ -183,13 +216,14 @@ const signs={
  tea:['#a9de84','M3 9h14v5a7 6 0 0 1-14 0zM17 10h2a3 3 0 0 1 0 6h-2M7 3v2M12 3v2M4 21h13'],
  dead:['#e2e4ee','M7 16A8 8 0 1 1 17 16v5H7zM8 11h1M15 11h1M11 18v3M14 18v3']
 }
-function signName(j){return j===7?'찻집 보호':j===8?'사망':tagNames()[j]}
+const redTag=()=>isTB()?2:9
+function signName(j){return j===9?'오인 대상':j===10?'수도사 보호': j===7?'찻집 보호':j===8?'사망':tagNames()[j]}
 function sign(j){
- const [fill,path]=signs[['poison','shield',isTB()?'target':'heart','eye','used','vote',isTB()?'imp':'charge','tea','dead'][j]]
+ const [fill,path]=signs[['poison','shield',isTB()?'target':'heart','eye','used','vote',isTB()?'imp':'charge','tea','dead','target','shield'][j]]
  return '<span class="sign" title="'+signName(j)+'" aria-label="'+signName(j)+'" role="img" style="--ink:'+fill+'"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg></span>'
 }
 function seatSigns(p){
- return [8,0,2,1,7,6,5,4,3].filter(j=>j===8?p.dead:j===7?protectedSeats().includes(p):has(p,j))
+ return [8,0,2,9,1,10,7,6,5,4,3].filter(j=>j===8?p.dead:j===7?protectedSeats().includes(p):has(p,j))
 }
 function pinRow(list){
  return list.slice(0,4).map((j,i)=>i===3&&list.length>4?'<span class="sign overflow" aria-label="'+list.slice(3).map(signName).join(', ')+'">+'+(list.length-3)+'</span>':sign(j)).join('')
@@ -216,6 +250,9 @@ $('stats').innerHTML=types.map((t,i)=>'<span style="--c:'+colors[i]+'"><i></i>'+
 }
 let picking=null
 function need(id){
+ if(s.custom&&id.startsWith('주정뱅이 ·'))return need(id.split(' · ')[1])
+ if(['세탁부','여관주인','샤발로스'].includes(id))return 2
+ if(['집사','구마사제','선원','좀불','푸카','미치광이'].includes(id)||id==='대부'&&s.phase>1)return 1
  if(['암살자','도박사','소문꾼 판정','땜장이 판정'].includes(id))return 1
  if(id==='포')return (s.book[id]?.required??(has(by(11),6)?3:1))
  if(['점쟁이','객실 청소부','수사관','사서','지명과 투표'].includes(id))return 2
@@ -223,6 +260,9 @@ function need(id){
  return 0
 }
 function unavailable(id,p,j){
+ if(id==='집사')return p.r===35
+ if(id==='선원')return p.dead
+ if(id==='오인 대상 지정')return type(p.r)>=2
  if(id==='땜장이 판정')return p.r!==29||p.dead
  if(id==='객실 청소부')return p.dead||p.r===1
  if(id==='수도사')return p.r===17
@@ -243,7 +283,7 @@ function optionsFor(id){
  if(id==='포'&&need(id)===1)return '충전'
  if(id==='교수')return '보류'
  if(['처형과 승패','처형 판정'].includes(id))return '처형 없음'
- if(id==='사서'&&!by(20))return '외지인 없음'
+ if(id==='사서'&&!s.p.some(q=>type(q.r)===1))return '외지인 없음'
  if(id.endsWith('장의사'))return '처형 사망 없음'
  return ''
 }
@@ -299,12 +339,12 @@ function finishPick(skip){
  let line=skip?optionsFor(id):targets.map(p=>(s.p.indexOf(p)+1)+'번 '+(p.name.trim()||roles[p.r])).join(' → ')
  if(id==='지명과 투표'&&b.action)record(id+' '+playerLine(b))
  b.action=line;b.targets=targets.map(p=>p.uid);b.required=required;b.done=true
- let tag={'독살범':0,'악마의 변호사':1,'수도사':1,'오인 대상 지정':2,'손주 지정':2,'할머니':2}[id]
+ let tag={'독살범':0,'악마의 변호사':1,'수도사':isTB()?1:10,'오인 대상 지정':redTag(),'손주 지정':2,'할머니':2}[id]
  if(tag!==undefined){
  s.p.forEach(p=>setTag(p,tag,false))
- if(tag!==1||!has(actor,0))setTag(targets[0],tag,true)
+ if(![1,10].includes(tag)||!has(actor,0))setTag(targets[0],tag,true)
  }
- if(bmr()&&['암살자','교수'].includes(id))setTag(actor,4,!skip)
+ if((bmr()||s.custom)&&['암살자','교수'].includes(id))setTag(actor,4,!skip)
  if(id==='포')setTag(by(11),6,skip)
  if(id==='달의 자손 확인')s.moonTarget=line
  if(s.phase%2&&actor&&!id.includes('판정'))setTag(actor,3,!(skip&&id.endsWith('장의사')))
@@ -317,10 +357,10 @@ function render(){
  s.p.forEach((p,i)=>{if(!p.uid)p.uid='seat'+i})
 
 if(isTB()&&s.book){const old='\uCC98\uB140 · 첫 지명';if(Object.hasOwn(s.book,old)){s.book['성결자 · 첫 지명']??=s.book[old];delete s.book[old]}}
-$('bar').innerHTML='<div class="grow"><h1>이야기꾼의 마도서</h1><div class="sub">'+(bmr()?'피로 물든 달　 /　 포':isTB()?'점철되는 혼란　 /　 임프':'피로 물든 달 × 점철되는 혼란　 /　 도박사 블러프')+'</div></div><select class="gold" aria-label="시나리오" onchange="changeMode(this.value===&quot;bmr&quot;?this.value:this.value===&quot;tb&quot;)"><option value="mix" '+(!mode()?'selected':'')+'>혼합 · 도박사 블러프</option><option value="tb" '+(isTB()?'selected':'')+'>점철되는 혼란</option><option value="bmr" '+(bmr()?'selected':'')+'>피로 물든 달</option></select><select aria-label="인원"  onchange="changeCount(+this.value)">'+[8,9,10,11,12,13,14,15].map(n=>'<option value="'+n+'" '+(n===s.n?'selected':'')+'>'+n+'인</option>').join('')+'</select><button class="gold" onclick="bluffGuide()">블러프</button><button onclick="resetGame(s.n)">↻ 새 게임</button>'
+$('bar').innerHTML='<div class="grow"><h1>이야기꾼의 마도서</h1><div class="sub">'+(s.custom?(bmr()?'피로 물든 달':isTB()?'점철되는 혼란':'혼합')+'　 /　 자유 배역':bmr()?'피로 물든 달　 /　 포':isTB()?'점철되는 혼란　 /　 임프':'피로 물든 달 × 점철되는 혼란　 /　 도박사 블러프')+'</div></div><select class="gold" aria-label="시나리오" onchange="changeMode(this.value===&quot;bmr&quot;?this.value:this.value===&quot;tb&quot;)"><option value="mix" '+(!mode()?'selected':'')+'>혼합'+(!mode()&&s.custom?' · 자유 배역':' · 도박사 블러프')+'</option><option value="tb" '+(isTB()?'selected':'')+'>점철되는 혼란</option><option value="bmr" '+(bmr()?'selected':'')+'>피로 물든 달</option></select><select aria-label="인원"  onchange="changeCount(+this.value)">'+[8,9,10,11,12,13,14,15].map(n=>'<option value="'+n+'" '+(n===s.n?'selected':'')+'>'+n+'인</option>').join('')+'</select><button class="gold" onclick="bluffGuide()">블러프</button><button onclick="resetGame(s.n)">↻ 새 게임</button>'
 $('nav').innerHTML=['참가자','진행 순서','기록'].map((t,i)=>'<button class="'+(i===tab?'active':'')+'" onclick="tab='+i+';render()">'+t+'</button>').join('')
 board();let panel=$('panel')
-if(tab===0)panel.innerHTML='<div class="help">시계 방향으로 이름을 입력하세요. 배역을 바꾸면 두 사람의 역할이 교환돼요.</div><div class="roster">'+s.p.map((p,i)=>'<div class="row" style="--c:'+colors[type(p.r)]+'"><button class="num" onclick="edit('+i+')">'+(i+1)+'</button><input aria-label="'+(i+1)+'번 이름" placeholder="이름 입력" maxlength="28" value="'+esc(p.name)+'" oninput="s.p['+i+'].name=this.value;save();board()"><select aria-label="'+(i+1)+'번 배역" onchange="swap('+i+',+this.value)">'+s.p.slice().sort((a,b)=>a.r-b.r).map(q=>'<option value="'+q.r+'" '+(q===p?'selected':'')+'>'+role(q)+'</option>').join('')+'</select><button class="move" aria-label="'+(i+1)+'번 좌석 이동" onclick="move('+i+')">↕</button></div>').join('')+'</div><div class="flex"><button class="mini" onclick="pasteNames()">이름 일괄 입력</button><button class="mini" onclick="shuffle()" '+(s.phase?'disabled':'')+'>배역 섞기</button></div><div class="help">좌석을 누르면 상태와 메모를 편집하세요. '+(isTB()?'<br>임프의 블러프　<b class="gold">군인 · 까마귀지기 · 시장</b>':'<br>포의 블러프　<b class="gold">'+(bmr()?'구마사제 · 선원 · 여관주인':'도박사 · 바보 · 수도사')+'</b>')+'<br>시나리오별로 진행 기록이 따로 저장돼요.</div>'
+if(tab===0)panel.innerHTML='<div class="help">배역을 눌러 원하는 직업을 선택하세요. ↔ 표시는 해당 좌석과 교환해요.<br><b class="gold">'+(s.custom?'자유 배역':'추천 배역')+'</b>　현재 / 권장<br>'+balance()+'</div><div class="roster">'+s.p.map((p,i)=>'<div class="row" style="--c:'+colors[type(p.r)]+'"><button class="num" onclick="edit('+i+')">'+(i+1)+'</button><input aria-label="'+(i+1)+'번 이름" placeholder="이름 입력" maxlength="28" value="'+esc(p.name)+'" oninput="s.p['+i+'].name=this.value;save();board()"><select aria-label="'+(i+1)+'번 배역" onchange="swap('+i+',+this.value)">'+roleMenu(p)+'</select><button class="move" aria-label="'+(i+1)+'번 좌석 이동" onclick="move('+i+')">↕</button></div>').join('')+'</div><div class="flex"><button class="mini" onclick="pasteNames()">이름 일괄 입력</button><button class="mini" onclick="shuffle()" '+(s.phase?'disabled':'')+'>배역 섞기</button>'+(s.custom&&!s.phase?'<button class="mini" onclick="preset()">추천 복원</button>':'')+'</div><div class="help">좌석을 누르면 상태와 메모를 편집하세요. '+(s.custom?'<br>추천 블러프　<b class="gold">'+bluffs()+'</b>':isTB()?'<br>임프의 블러프　<b class="gold">군인 · 까마귀지기 · 시장</b>':'<br>포의 블러프　<b class="gold">'+(bmr()?'구마사제 · 선원 · 여관주인':'도박사 · 바보 · 수도사')+'</b>')+'<br>시나리오별로 진행 기록이 따로 저장돼요.</div>'
 if(tab===1){
 let order=steps(),idx=order.findIndex(x=>!s.book[x[0]]?.done)
 panel.innerHTML='<div class="help flex"><b class="gold grow">'+phase()+'　'+order.filter(x=>s.book[x[0]]?.done).length+' / '+order.length+'</b><button class="mini" onclick="advance()">다음 단계 →</button></div><div class="scroll">'+order.map(([id,desc,rr],i)=>{let b=s.book[id]||{};return '<div class="item '+(i===idx?'current':b.done?'done':'')+'"><label><input type="checkbox" '+(b.done?'checked':'')+' onchange="tick('+i+',this.checked)">'+(i+1)+'. '+id+'</label><p>'+rr.map(r=>'<b style="color:'+colors[type(r)]+'">'+who(by(r))+'</b>').join(' · ')+'</p><p>'+desc+'</p>'+pickButtons(id,i,b)+'<input aria-label="'+id+' 기록" placeholder="추가 메모 · 전달한 정보" value="'+esc(b.memo)+'" oninput="memo(\''+id+'\',this.value)"></div>'}).join('')+'</div><div class="help">대상 기록 시 중독·보호 표시를 반영해요. 사망·부활과 일회성 능력 사용은 직접 표시하세요.</div>'
@@ -368,7 +408,7 @@ function troubleSteps(){
 function minstrel(){
 let on=!s.drunkNight&&!s.p.some(p=>has(p,0))
 s.p.forEach(p=>setTag(p,0,on&&p.r!==26))
-s.drunkNight=false
+s.drunkNight=false;s.minActive=on
 record(on?'음유시인 발동':'취함 해제');render()
 }
 function moonSteps(){
@@ -405,7 +445,54 @@ if(first||by(4)?.revived===s.phase)w(4,g?'손주 · '+who(g)+' / '+roles[g.r]+' 
 w(1,'본인 외 생존자 두 명을 받아 자기 능력 때문에 깬 사람 수를 알려 주세요. 악팀 소개만으로 깬 경우는 제외하세요.')
 add('새벽','사망과 부활을 함께 발표하세요. 원인은 숨기고 달의 자손의 공개 지목을 확인하세요.')
 return o}
+function customSteps(){
+ const a=[],add=(k,d,...rr)=>a.push([k,d,rr]),first=s.phase===1,info=Object.fromEntries(catalog().flatMap(x=>x[1]))
+ const demons=s.p.filter(p=>type(p.r)===3),minions=s.p.filter(p=>type(p.r)===2),names=l=>l.map(p=>who(p)+' ('+roles[p.r]+')').join(', ')||'없음'
+ const note='자유 배역 · 대상과 결과를 기록하세요. 사망·부활과 특수 효과는 직접 판정하세요.'
+ if(!s.phase){
+ add('토큰 준비',note+'<br>'+balance()+'<br>악마 · '+names(demons)+'<br>블러프 · '+bluffs()+(by(7)?'<br>주정뱅이에게 '+fake()+' 토큰을 주세요.':''))
+ for(const r of [36,43,41])if(by(r))add(roles[r]+' 준비',info[roles[r]],r)
+ if(by(4))add('손주 지정','할머니 외 선한 사람 한 명을 선택하세요.',4)
+ if(by(16))add('오인 대상 지정','점쟁이에게 악마로 보일 선한 사람을 선택하세요.',16)
+ return a}
+ if(s.phase%2===0){
+ if(by(8)?.dead&&by(8).died>=s.phase-1)add('달의 자손 확인',info[roles[8]],8)
+ add('자유 대화','사망자도 대화할 수 있고 남은 게임 중 한 번 투표할 수 있어요.')
+ for(const [r,k] of [[28,'소문꾼 선언'],[19,'처단자 · 공개 선언'],[18,'성결자 · 첫 지명']])if(by(r)&&!by(r).dead&&!has(by(r),4))add(k,info[roles[r]],r)
+ add('지명과 투표','지명자와 후보 순서로 선택하세요. 최소 '+Math.ceil(live().length/2)+'표를 얻은 단독 최다 득표자를 확인하세요.')
+ add('처형 판정','보호 효과와 처형 결과를 확인하고 사망은 좌석에서 표시하세요.')
+ if(by(26)&&!by(26).dead)add('음유시인',info[roles[26]]+' <button class="mini" onclick="minstrel()">취함 적용 / 해제</button>',26)
+ }else{
+ if(first){
+ add('하수인 소개','하수인끼리 확인한 뒤 악마를 가리키세요. '+names(demons),...minions.map(p=>p.r))
+ add('악마 소개','하수인 · '+names(minions)+'<br>블러프 · '+bluffs()+(by(41)?'<br>미치광이 · '+who(by(41)):''),...demons.map(p=>p.r))}
+ if(!first&&by(4)?.revived===s.phase)add('할머니','부활한 할머니에게 손주와 직업을 알려 주세요.',4)
+ const order=first?[37,10,40,9,41,45,43,32,15,12,13,4,0,16,35,14,1]:[37,10,40,17,38,24,9,41,39,44,45,46,11,23,30,43,28,5,29,8,2,6,0,16,35,14,1]
+ for(const r of order){
+ const p=by(r),drunk=!p&&by(7)&&decoy()===r,actor=drunk?by(7):p
+ if(!actor||isTB()&&has(actor,6))continue
+ if(r===2?!(actor.dead&&actor.died===s.phase):r===8?!s.moonTarget:actor.dead)continue
+ if([5,30,40].includes(r)&&has(actor,4)&&!s.book[roles[r]])continue
+ const k=drunk?'주정뱅이 · '+roles[r]:roles[r]+([28,29,8].includes(r)?' 판정':'')
+ let d=info[roles[r]]
+ if(r===4)d+=' 손주 · '+names(s.p.filter(q=>has(q,2)))
+ if(r===0)d+=' 이웃 · '+names(neighbors(actor))
+ if(r===16)d+=' 오인 대상 · '+names(s.p.filter(q=>has(q,redTag())))
+ if(r===11&&has(actor,6))d='충전됨 · 세 명을 순서대로 선택하세요.'
+ if(r===28)d+=' 선언 · '+esc(s.rumor||'미기록')
+ if(r===8)d+=' 지목 · '+esc(s.moonTarget)
+ if(r===43)d+=first?' 외지인 · '+names(s.p.filter(q=>type(q.r)===1)):' 낮에 외지인이 죽었을 때만 깨우세요.'
+ if(r===24)d+=' 추측한 직업을 메모하세요.'
+ add(k,(drunk||has(actor,0)?'능력 무효 · 정상처럼 진행하세요. ':'')+d,actor.r)
+ }
+ if(!first&&isTB()&&live().some(p=>has(p,6)))add('임프','승계한 임프의 대상을 선택하세요.',live().find(p=>has(p,6)).r)
+ add('아침 발표',note)}
+ const reminder=[3,4,25,27,33,34,21,22,31,42,20].filter(r=>by(r))
+ if(reminder.length)add('판정 참고',reminder.map(r=>roles[r]+' · '+info[roles[r]]).join('<br>'))
+ return a
+}
 function steps(){
+if(s.custom)return customSteps()
 if(bmr())return moonSteps()
 if(isTB())return troubleSteps()
 
@@ -445,23 +532,35 @@ return o
 function memo(id,v){(s.book[id]??={}).memo=v;save()}
 function tick(i,on){let [id,,rr]=steps()[i];if(id==='승계 안내')by(rr[0]).informed=on;(s.book[id]??={}).done=on;if(s.phase%2&&rr.length===1&&!/소개|판정/.test(id))setTag(by(rr[0]),3,on);let y=document.querySelector('.scroll').scrollTop;render();document.querySelector('.scroll').scrollTop=y}
 function advance(){
+if(!s.phase&&s.custom&&s.p.filter(p=>type(p.r)===3).length!==1&&!confirm("악마가 한 명이 아니에요. 이대로 시작할까요?"))return
 if(picking)return alert("선택 중인 대상을 기록하거나 취소해 주세요.")
 if(s.phase&&!confirm(phase()+' 기록을 남기고 다음 단계로 넘어갈까요?'))return
 for(let [k,v] of Object.entries(s.book))if(v.done||v.memo||v.action)record(k+' '+(playerLine(v)||'✓'))
-if(s.phase%2){s.moonTarget='';s.lawTarget=s.book['악마의 변호사']?.targets?.[0];s.exTarget=s.book['주정뱅이 · 구마사제']?.targets?.[0]}
-if(bmr()&&s.phase%2===0)s.rumor=s.book['소문꾼 선언']?.memo||''
-if(s.phase%2===0){s.lastLaw=s.lawTarget??s.p.find(p=>has(p,1))?.uid;s.lastEx=s.exTarget;s.prev=s.p.filter(p=>has(p,1)).map(name).join(', ');let keep=bmr()&&s.p.some(q=>has(q,0))&&!s.drunkNight;s.drunkNight=keep;for(let p of s.p)for(let i of (keep?[1,3]:[0,1,3]))setTag(p,i,false)}
+if(s.phase%2){s.moonTarget='';s.lawTarget=s.book['악마의 변호사']?.targets?.[0];s.exTarget=(s.book['구마사제']||s.book['주정뱅이 · 구마사제'])?.targets?.[0]}
+if((s.custom||bmr())&&s.phase%2===0)s.rumor=s.book['소문꾼 선언']?.memo||''
+if(s.phase%2===0){s.lastLaw=s.lawTarget??s.p.find(p=>has(p,1))?.uid;s.lastEx=s.exTarget;s.prev=s.p.filter(p=>has(p,1)).map(name).join(', ');let keep=(bmr()||s.custom&&s.minActive)&&s.p.some(q=>has(q,0))&&!s.drunkNight;s.drunkNight=keep;s.minActive=false;for(let p of s.p)for(let i of (keep?[1,3,10]:[0,1,3,10]))setTag(p,i,false)}
 s.phase++;s.book={};tab=1;record('시작');render()}
 function changeCount(n,ok=false){
-if(!ok&&(s.phase||s.history.length||s.note||s.p.some(p=>p.note||p.t.length||p.dead)||Object.keys(s.book).length||s.p.slice(n).some(p=>p.name))){
+if(!ok&&(s.custom||s.phase||s.history.length||s.note||s.p.some(p=>p.note||p.t.length||p.dead)||Object.keys(s.book).length||s.p.slice(n).some(p=>p.name))){
  render()
  return dlg(n+'인으로 변경','<p>현재 진행과 배역은 초기화되고 남은 좌석의 이름은 유지돼요. 기록을 보관하려면 먼저 기록 탭에서 파일로 저장하세요.</p><div class="flex"><button class="primary" onclick="this.closest(&quot;dialog&quot;).close();changeCount('+n+',true)">인원 변경</button></div>')
 }
 let old=s.p;s={...fresh(n,mode()),rect:s.rect};s.p.forEach((p,i)=>p.name=old[i]?.name||'');tab=0;render()
 }
 function resetGame(n){if(confirm('기존 기록과 이름을 지우고 '+n+'인 게임을 준비할까요?')){s={...fresh(n,mode()),rect:s.rect,sides:s.sides};tab=0}render()}
-function swap(i,r){let p=s.p[i],q=by(r);if(isTB()&&s.p.some(x=>has(x,6))){render();return alert('승계 이후에는 좌석 이동을 사용하세요.')}if(!s.phase||confirm('두 배역을 교환할까요? 상태 표시는 좌석에 남습니다.')){[p.r,q.r]=[r,p.r];for(const x of [p,q])if(type(x.r)>=2||x.r===4)setTag(x,2,false);if(s.phase)record(name(p)+' ↔ '+name(q)+' 배역 교환')}render()}
-function shuffle(){if(!confirm('이름은 그대로 두고 배역을 섞을까요? 상태 표시는 초기화됩니다.'))return;let a=s.p.map(p=>p.name);s={...fresh(s.n,mode()),rect:s.rect,sides:s.sides};for(let i=s.n-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[s.p[i],s.p[j]]=[s.p[j],s.p[i]]}s.p.forEach((p,i)=>p.name=a[i]);render()}
+function swap(i,r){
+ const y=document.querySelector('.roster')?.scrollTop||0
+ assignRole(i,r)
+ const roster=document.querySelector('.roster');if(roster)roster.scrollTop=y
+}
+function assignRole(i,r){let p=s.p[i],q=by(r);if(isTB()&&s.p.some(x=>has(x,6))){render();return alert('승계 이후에는 좌석 이동을 사용하세요.')}if(!q){
+ if(!pool().includes(r)||s.phase&&!confirm('진행 중 배역을 교체할까요? 해당 좌석의 능력과 상태 표시가 초기화돼요. 이전 기록은 유지돼요.'))return render()
+ const old=p.r;s.custom=true;p.r=r;p.t=p.t.filter(j=>j===5)
+ if(s.phase)record(name(p)+' · '+roles[old]+' → '+roles[r])
+ return render()
+}
+if(!s.phase||confirm('두 배역을 교환할까요? 상태 표시는 좌석에 남습니다.')){[p.r,q.r]=[r,p.r];for(const x of [p,q])if(type(x.r)>=2||x.r===4)setTag(x,2,false);if(s.phase)record(name(p)+' ↔ '+name(q)+' 배역 교환')}render()}
+function shuffle(){if(!confirm('이름은 그대로 두고 배역을 섞을까요? 상태 표시는 초기화됩니다.'))return;let a=s.p.map(p=>p.name),old=s;s={...fresh(s.n,mode()),rect:s.rect,sides:s.sides};if(old.custom){s.custom=true;s.p.forEach((p,i)=>p.r=old.p[i].r)}for(let i=s.n-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[s.p[i],s.p[j]]=[s.p[j],s.p[i]]}s.p.forEach((p,i)=>p.name=a[i]);render()}
 function dlg(title,body){$('modal').innerHTML='<div class="flex"><h2 class="grow">'+title+'</h2><button onclick="$(\'modal\').close()">닫기</button></div>'+body;$('modal').showModal()}
 function move(i){dlg((i+1)+'번과 자리 바꾸기','<div class="flex">'+s.p.map((q,j)=>'<button onclick="exchange('+i+','+j+')">'+(j+1)+' '+who(q)+'</button>').join('')+'</div>')}
 function exchange(i,j){[s.p[i],s.p[j]]=[s.p[j],s.p[i]];$('modal').close();render()}
@@ -477,10 +576,10 @@ if(isTB()&&t.includes(6)&&!has(p,6)){
  p.informed=false
  if(s.phase%2){s.book['임프']={...s.book['임프'],done:true};p.informed=true;record(name(p)+' 임프 승계 · 지금 새 직업을 알려 주세요')}
 }
-for(let j of (bmr()?[1,2]:[0,1,2]))if(t.includes(j))s.p.forEach(q=>setTag(q,j,false))
-p.name=$('nm').value.trim();p.note=$('pn').value;p.t=t
+for(let j of (bmr()||s.custom?[1,2]:[0,1,2]))if(t.includes(j))s.p.forEach(q=>setTag(q,j,false))
+p.name=$('nm').value.trim();p.note=$('pn').value;p.t=t.concat(p.t.filter(j=>j===9||j===10))
 let blocked=''
-if(kill&&!p.dead&&bmr()&&p.r===25){
+if(kill&&!p.dead&&(bmr()||s.custom)&&p.r===25){
  const assassin=by(30)
  const hit=s.phase%2===1&&assassin&&!has(assassin,0)&&s.book['암살자']?.targets?.includes(p.uid)
  if(!hit){
@@ -491,8 +590,8 @@ if(kill&&!p.dead&&bmr()&&p.r===25){
 }
 if(blocked){record(name(p)+' 생존 · '+blocked);$('modal').close();render();alert(name(p)+' 생존 · '+blocked);return}
 if(kill){p.dead=!p.dead;p.died=p.dead?s.phase:null;if(!p.dead)p.revived=s.phase;if(!p.dead)p.t=p.t.filter(x=>![4,5].includes(x))}
-record(name(p)+(kill?(p.dead?' 사망':' 부활'):' 수정')+' '+p.t.map(j=>tagNames()[j]).join(' · '));$('modal').close();render()}
+record(name(p)+(kill?(p.dead?' 사망':' 부활'):' 수정')+' '+p.t.map(signName).join(' · '));$('modal').close();render()}
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));a.download=(bmr()?'bmr-':isTB()?'trouble-':'moon-')+s.n+'-'+s.phase+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
-function restore(input){if(!input.files.length)return;input.files[0].text().then(raw=>{let b=JSON.parse(raw),base=fresh(b.n,b.tb==="bmr"?"bmr":b.tb===true);if(![8,9,10,11,12,13,14,15].includes(b.n)||typeof b.phase!=='number'||b.p.length!==b.n||!base.p.every(q=>b.p.some(p=>p.r===q.r&&typeof p.name==='string'&&Array.isArray(p.t)&&p.t.every(j=>Number.isInteger(j)&&j>=0&&j<7)))||!Number.isInteger(b.phase)||!Array.isArray(b.history)||!b.book)throw Error();if(confirm('현재 게임을 불러온 기록으로 교체할까요?')){s=b;tab=0;render()}}).catch(()=>alert('마도서 기록 파일을 확인하세요.'))}
+function restore(input){if(!input.files.length)return;input.files[0].text().then(raw=>{let b=JSON.parse(raw),base=fresh(b.n,b.tb==="bmr"?"bmr":b.tb===true);if(![8,9,10,11,12,13,14,15].includes(b.n)||typeof b.phase!=='number'||b.p.length!==b.n||new Set(b.p.map(p=>p.r)).size!==b.n||!(b.custom?b.p:base.p).every(q=>b.p.some(p=>Number.isInteger(p.r)&&!!roles[p.r]&&p.r===q.r&&typeof p.name==='string'&&Array.isArray(p.t)&&p.t.every(j=>Number.isInteger(j)&&j>=0&&(j<7||j===9||j===10))))||!Number.isInteger(b.phase)||!Array.isArray(b.history)||!b.book)throw Error();if(confirm('현재 게임을 불러온 기록으로 교체할까요?')){s=b;tab=0;render()}}).catch(()=>alert('마도서 기록 파일을 확인하세요.'))}
 render()
 </script></html>
